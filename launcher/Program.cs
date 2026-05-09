@@ -3,6 +3,7 @@ using System.Net.Sockets;
 
 const string DefaultDaemonHost = "127.0.0.1";
 const string GlobalBypassFileName = "vscode-bypass.enabled";
+const string LauncherEnvFileName = "launcher.env";
 
 static string QuoteForLog(string value) => value.Contains(' ') ? $"\"{value}\"" : value;
 
@@ -20,6 +21,50 @@ static string GlobalBypassFile()
 {
     var userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
     return Path.Combine(userProfile, ".codex-teleproxy", GlobalBypassFileName);
+}
+
+static string GlobalLauncherEnvFile()
+{
+    var userProfile = Environment.GetFolderPath(Environment.SpecialFolder.UserProfile);
+    return Path.Combine(userProfile, ".codex-teleproxy", LauncherEnvFileName);
+}
+
+static void LoadEnvFile(string path)
+{
+    if (!File.Exists(path))
+    {
+        return;
+    }
+
+    foreach (var rawLine in File.ReadAllLines(path))
+    {
+        var line = rawLine.Trim();
+        if (line.Length == 0 || line.StartsWith('#'))
+        {
+            continue;
+        }
+
+        var separator = line.IndexOf('=');
+        if (separator <= 0)
+        {
+            continue;
+        }
+
+        var name = line[..separator].Trim();
+        var value = line[(separator + 1)..].Trim();
+        if (name.Length == 0 || Environment.GetEnvironmentVariable(name) is not null)
+        {
+            continue;
+        }
+
+        Environment.SetEnvironmentVariable(name, value);
+    }
+}
+
+static void LoadLauncherDefaults(string baseDir)
+{
+    LoadEnvFile(Path.Combine(baseDir, LauncherEnvFileName));
+    LoadEnvFile(GlobalLauncherEnvFile());
 }
 
 static bool ShouldBypassTeleproxy(string baseDir)
@@ -205,7 +250,12 @@ static void EnsureSshTunnel()
 }
 
 var baseDir = AppContext.BaseDirectory;
-var projectRoot = Path.GetFullPath(Path.Combine(baseDir, "..", ".."));
+LoadLauncherDefaults(baseDir);
+
+var configuredRoot = Environment.GetEnvironmentVariable("TELEPROXY_ROOT");
+var projectRoot = string.IsNullOrWhiteSpace(configuredRoot)
+    ? Path.GetFullPath(Path.Combine(baseDir, "..", ".."))
+    : Path.GetFullPath(configuredRoot);
 var proxyJs = Path.Combine(projectRoot, "dist", "proxy.js");
 if (!File.Exists(proxyJs))
 {

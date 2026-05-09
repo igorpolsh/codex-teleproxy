@@ -178,9 +178,9 @@ Stop without deleting state:
 docker compose stop
 ```
 
-## Install the VS Code Wrapper
+## Install the VS Code Launcher
 
-There is not a polished packaged installer yet. There are lightweight install scripts that build the project and create a user-local wrapper for VS Code.
+There is not a polished packaged installer yet. There are lightweight install scripts that build the project and create a user-local launcher for VS Code.
 
 Windows:
 
@@ -207,13 +207,15 @@ Remote daemon example:
 ./scripts/install-vscode-teleproxy.sh --daemon-host 192.168.x.x
 ```
 
-The scripts print the wrapper path. Set VS Code setting `chatgpt.cliExecutable` to that wrapper path, then reload VS Code.
+The scripts print the VS Code executable path. Set VS Code setting `chatgpt.cliExecutable` to that path, then reload VS Code.
+
+On Windows, use the printed `.exe` launcher path. Do not point `chatgpt.cliExecutable` at a `.cmd` file; the Codex extension spawns the configured executable directly and Windows can reject batch files with `spawn EINVAL`.
 
 Windows user setting example:
 
 ```json
 {
-  "chatgpt.cliExecutable": "C:\\Users\\you\\.codex-teleproxy\\codex-teleproxy-vscode.cmd"
+  "chatgpt.cliExecutable": "C:\\Users\\you\\.codex-teleproxy\\launcher\\codex-teleproxy-launcher.exe"
 }
 ```
 
@@ -229,13 +231,19 @@ On macOS the path will normally be `/Users/you/.codex-teleproxy/codex-teleproxy-
 
 ## Manual VS Code Wiring
 
-Instead of the install scripts, you can point VS Code directly at the repo wrapper.
+Instead of the install scripts, you can point VS Code directly at an executable in the repo.
 
 Windows:
 
+Build the native launcher:
+
+```powershell
+dotnet publish launcher\CodexTeleproxyLauncher.csproj -c Release -o launcher\publish-local
+```
+
 ```json
 {
-  "chatgpt.cliExecutable": "C:\\path\\to\\codex-teleproxy\\scripts\\codex-teleproxy.cmd"
+  "chatgpt.cliExecutable": "C:\\path\\to\\codex-teleproxy\\launcher\\publish-local\\codex-teleproxy-launcher.exe"
 }
 ```
 
@@ -261,9 +269,9 @@ CODEX_REAL_CLI=codex
 
 On Windows, the proxy can auto-discover the Codex binary bundled with the VS Code extension. On macOS/Linux, `CODEX_REAL_CLI=codex` assumes `codex` is on `PATH`; otherwise set it to the full binary path.
 
-## Optional Windows Native Launcher
+## Windows Native Launcher
 
-The `.NET` launcher is optional. It gives a native `.exe` for VS Code and auto-discovers the Windows Codex binary.
+The `.NET` launcher gives VS Code a native `.exe` and auto-discovers the Windows Codex binary.
 
 Build it:
 
@@ -279,7 +287,7 @@ Then set:
 }
 ```
 
-The launcher uses `TELEPROXY_HOST`, `TELEPROXY_PORT`, `CODEX_REAL_CLI`, and the same bypass flags as the Node proxy.
+The launcher uses `TELEPROXY_HOST`, `TELEPROXY_PORT`, `CODEX_REAL_CLI`, and the same bypass flags as the Node proxy. The Windows install script writes `%USERPROFILE%\.codex-teleproxy\launcher.env`; values in that file are used as defaults when VS Code has not provided the environment variable.
 
 ## SSH Tunnel Mode
 
