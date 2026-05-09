@@ -1,0 +1,15 @@
+node_modules
+.git
+.env
+.env.*
+!.env.example
+.deploy
+.dotnet-home
+launcher/bin
+launcher/obj
+launcher/publish
+launcher/publish-guard
+launcher/publish-*
+*.log
+.codex-teleproxy
+AGENTS.md

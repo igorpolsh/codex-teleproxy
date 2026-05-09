@@ -1,0 +1,24 @@
+services:
+  codex-teleproxy-daemon:
+    build: .
+    container_name: codex-teleproxy-daemon
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      TELEPROXY_HOST: 0.0.0.0
+      TELEPROXY_PORT: 47873
+      TELEPROXY_CONTROL_PORT: 47874
+      TELEPROXY_STATE_FILE: /data/state.json
+      TELEPROXY_LOG_DIR: /data/logs
+      TELEPROXY_ALLOWED_REMOTE_ADDRS: ${TELEPROXY_ALLOWED_REMOTE_ADDRS:-127.0.0.1,::1}
+      TELEGRAM_API_TIMEOUT_MS: 8000
+      TELEGRAM_API_MAX_ATTEMPTS: 2
+    ports:
+      - "${TELEPROXY_BIND_IP:-127.0.0.1}:47873:47873"
+      - "${TELEPROXY_BIND_IP:-127.0.0.1}:47874:47874"
+    volumes:
+      - codex-teleproxy-data:/data
+
+volumes:
+  codex-teleproxy-data:

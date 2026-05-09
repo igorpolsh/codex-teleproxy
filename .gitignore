@@ -1,0 +1,28 @@
+# Secrets and local config
+.env
+.env.*
+!.env.example
+*.local
+AGENTS.md
+
+# Runtime state and logs
+*.log
+.codex-teleproxy/
+.deploy/
+.dotnet-home/
+
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+launcher/bin/
+launcher/obj/
+launcher/publish/
+launcher/publish-*/
+
+# OS/editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
